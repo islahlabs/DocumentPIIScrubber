@@ -1,8 +1,8 @@
 import Testing
 import AppKit
-@testable import PDFPiiScrubber
+@testable import DocumentPIIScrubber
 
-struct PDFPiiScrubberTests {
+struct DocumentPIIScrubberTests {
     
     @Test func testDefaultConfiguration() {
         let config = ScrubberConfiguration()
@@ -32,14 +32,14 @@ struct PDFPiiScrubberTests {
     }
     
     @Test func testTokenGeneration() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Test token generation for different types with style detection
-        let nameToken1 = scrubber.makeToken(for: "NAME", original: "John")
-        let nameToken2 = scrubber.makeToken(for: "NAME", original: "jane")
-        let nameToken3 = scrubber.makeToken(for: "NAME", original: "JOHN")
-        let emailToken = scrubber.makeToken(for: "EMAIL", original: "test@example.com")
+        let nameToken1 = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John")
+        let nameToken2 = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "jane")
+        let nameToken3 = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "JOHN")
+        let emailToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "test@example.com")
         
         #expect(nameToken1 == "[[PII:NAME_1A]]")  // "John" -> word 1, style A
         #expect(nameToken2 == "[[PII:NAME_2A]]")  // "jane" -> word 2, style A  
@@ -47,19 +47,19 @@ struct PDFPiiScrubberTests {
         #expect(emailToken == "[[PII:EMAIL_1A]]") // "test@example.com" -> word 1, style A
         
         // Test token mapping
-        #expect(scrubber.tokenMap[nameToken1] == "John")
-        #expect(scrubber.tokenMap[nameToken2] == "jane")
-        #expect(scrubber.tokenMap[nameToken3] == "JOHN")
-        #expect(scrubber.tokenMap[emailToken] == "test@example.com")
+        #expect(scrubber.pdfScrubber.tokenMap[nameToken1] == "John")
+        #expect(scrubber.pdfScrubber.tokenMap[nameToken2] == "jane")
+        #expect(scrubber.pdfScrubber.tokenMap[nameToken3] == "JOHN")
+        #expect(scrubber.pdfScrubber.tokenMap[emailToken] == "test@example.com")
     }
     
     @Test func testTokenCounterIncrement() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
-        let token1 = scrubber.makeToken(for: "PHONE", original: "123-456-7890")
-        let token2 = scrubber.makeToken(for: "PHONE", original: "987-654-3210")
-        let token3 = scrubber.makeToken(for: "PHONE", original: "555-123-4567")
+        let token1 = scrubber.pdfScrubber.piiDetector.makeToken(for: "PHONE", original: "123-456-7890")
+        let token2 = scrubber.pdfScrubber.piiDetector.makeToken(for: "PHONE", original: "987-654-3210")
+        let token3 = scrubber.pdfScrubber.piiDetector.makeToken(for: "PHONE", original: "555-123-4567")
         
         #expect(token1 == "[[PII:PHONE_1A]]")
         #expect(token2 == "[[PII:PHONE_2A]]")
@@ -67,14 +67,14 @@ struct PDFPiiScrubberTests {
     }
     
     @Test func testStyleAwareTokens() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Test different styles of the same word - each gets its own style letter
-        let johnTitle = scrubber.makeToken(for: "NAME", original: "John")
-        let johnLower = scrubber.makeToken(for: "NAME", original: "john")
-        let johnUpper = scrubber.makeToken(for: "NAME", original: "JOHN")
-        let johnCamel = scrubber.makeToken(for: "NAME", original: "johnDoe")
+        let johnTitle = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John")
+        let johnLower = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "john")
+        let johnUpper = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "JOHN")
+        let johnCamel = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "johnDoe")
         
         #expect(johnTitle == "[[PII:NAME_1A]]")  // "John" - first style
         #expect(johnLower == "[[PII:NAME_1B]]")  // "john" - second style of same word
@@ -82,21 +82,21 @@ struct PDFPiiScrubberTests {
         #expect(johnCamel == "[[PII:NAME_2A]]")  // "johnDoe" - different word
         
         // Test rehydration preserves original case
-        #expect(scrubber.tokenMap[johnTitle] == "John")
-        #expect(scrubber.tokenMap[johnLower] == "john")
-        #expect(scrubber.tokenMap[johnUpper] == "JOHN")
-        #expect(scrubber.tokenMap[johnCamel] == "johnDoe")
+        #expect(scrubber.pdfScrubber.tokenMap[johnTitle] == "John")
+        #expect(scrubber.pdfScrubber.tokenMap[johnLower] == "john")
+        #expect(scrubber.pdfScrubber.tokenMap[johnUpper] == "JOHN")
+        #expect(scrubber.pdfScrubber.tokenMap[johnCamel] == "johnDoe")
     }
     
     @Test func testDuplicateStyleHandling() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Test that duplicate text gets the same style letter
-        let john1 = scrubber.makeToken(for: "NAME", original: "John")
-        let john2 = scrubber.makeToken(for: "NAME", original: "John")
-        let jane1 = scrubber.makeToken(for: "NAME", original: "Jane")
-        let jane2 = scrubber.makeToken(for: "NAME", original: "Jane")
+        let john1 = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John")
+        let john2 = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John")
+        let jane1 = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Jane")
+        let jane2 = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Jane")
         
         #expect(john1 == "[[PII:NAME_1A]]")  // First occurrence of "John" -> word 1, style A
         #expect(john2 == "[[PII:NAME_1A]]")  // Second occurrence of "John" -> same token
@@ -104,44 +104,44 @@ struct PDFPiiScrubberTests {
         #expect(jane2 == "[[PII:NAME_2A]]")  // Second occurrence of "Jane" -> same token
         
         // Test rehydration
-        #expect(scrubber.tokenMap[john1] == "John")
-        #expect(scrubber.tokenMap[john2] == "John")
-        #expect(scrubber.tokenMap[jane1] == "Jane")
-        #expect(scrubber.tokenMap[jane2] == "Jane")
+        #expect(scrubber.pdfScrubber.tokenMap[john1] == "John")
+        #expect(scrubber.pdfScrubber.tokenMap[john2] == "John")
+        #expect(scrubber.pdfScrubber.tokenMap[jane1] == "Jane")
+        #expect(scrubber.pdfScrubber.tokenMap[jane2] == "Jane")
     }
     
     @Test func testCustomTokenPrefix() {
         let config = ScrubberConfiguration(tokenPrefix: "SENSITIVE")
-        let scrubber = PDFPiiScrubber(configuration: config)
+        let scrubber = DocumentPIIScrubber(configuration: config)
         scrubber.reset()
         
-        let token = scrubber.makeToken(for: "NAME", original: "John")
+        let token = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John")
         #expect(token == "[[SENSITIVE:NAME_1A]]")
     }
     
     @Test func testNoTokenPrefix() {
         let config = ScrubberConfiguration(tokenPrefix: nil)
-        let scrubber = PDFPiiScrubber(configuration: config)
+        let scrubber = DocumentPIIScrubber(configuration: config)
         scrubber.reset()
         
-        let token = scrubber.makeToken(for: "NAME", original: "John")
+        let token = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John")
         #expect(token == "[[NAME_1A]]")
     }
     
     @Test func testNoPrefixWithMultipleVariations() {
         let config = ScrubberConfiguration(tokenPrefix: nil)
-        let scrubber = PDFPiiScrubber(configuration: config)
+        let scrubber = DocumentPIIScrubber(configuration: config)
         scrubber.reset()
         
         // Test different PII types without prefix
-        let nameToken = scrubber.makeToken(for: "NAME", original: "John")
-        let emailToken = scrubber.makeToken(for: "EMAIL", original: "john@example.com")
-        let phoneToken = scrubber.makeToken(for: "PHONE", original: "123-456-7890")
+        let nameToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John")
+        let emailToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "john@example.com")
+        let phoneToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "PHONE", original: "123-456-7890")
         
         // Test different variations of names
-        let johnLower = scrubber.makeToken(for: "NAME", original: "john")
-        let johnUpper = scrubber.makeToken(for: "NAME", original: "JOHN")
-        let johnAgain = scrubber.makeToken(for: "NAME", original: "John") // Duplicate of first "John"
+        let johnLower = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "john")
+        let johnUpper = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "JOHN")
+        let johnAgain = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John") // Duplicate of first "John"
         
         #expect(nameToken == "[[NAME_1A]]")
         #expect(emailToken == "[[EMAIL_1A]]")
@@ -159,23 +159,23 @@ struct PDFPiiScrubberTests {
     
     @Test func testDisableStyleInTokens() {
         let config = ScrubberConfiguration(includeStyleInTokens: false)
-        let scrubber = PDFPiiScrubber(configuration: config)
+        let scrubber = DocumentPIIScrubber(configuration: config)
         scrubber.reset()
         
-        let johnTitle = scrubber.makeToken(for: "NAME", original: "John")
-        let johnLower = scrubber.makeToken(for: "NAME", original: "john")
+        let johnTitle = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John")
+        let johnLower = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "john")
         
         #expect(johnTitle == "[[PII:NAME_1]]")   // "John" -> word 1, no style suffix
         #expect(johnLower == "[[PII:NAME_1]]")   // "john" -> word 1, no style suffix (same normalized word)
     }
     
     @Test func testRehydration() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Add some tokens
-        let nameToken = scrubber.makeToken(for: "NAME", original: "John Doe")
-        let emailToken = scrubber.makeToken(for: "EMAIL", original: "john@example.com")
+        let nameToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John Doe")
+        let emailToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "john@example.com")
         
         // Test rehydration
         let textWithTokens = "Hello \(nameToken), your email is \(emailToken)"
@@ -185,7 +185,7 @@ struct PDFPiiScrubberTests {
     }
     
     @Test func testRehydrationWithCustomTokenMap() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         let customMap = [
@@ -200,7 +200,7 @@ struct PDFPiiScrubberTests {
     }
     
     @Test func testRehydrationWithNoTokens() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         let originalText = "This text has no tokens"
@@ -210,25 +210,25 @@ struct PDFPiiScrubberTests {
     }
     
     @Test func testReset() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Add some tokens
-        _ = scrubber.makeToken(for: "NAME", original: "Test")
-        _ = scrubber.makeToken(for: "EMAIL", original: "test@test.com")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Test")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "test@test.com")
         
         // Verify tokens exist
-        #expect(!scrubber.tokenMap.isEmpty)
+        #expect(!scrubber.pdfScrubber.tokenMap.isEmpty)
         
         // Reset
         scrubber.reset()
         
         // Verify tokens are cleared
-        #expect(scrubber.tokenMap.isEmpty)
+        #expect(scrubber.pdfScrubber.tokenMap.isEmpty)
     }
     
     @Test func testUserDictionary() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["Acme Corp", "John Smith", "New York"]
         
         // This would be tested with actual PDF processing
@@ -240,9 +240,9 @@ struct PDFPiiScrubberTests {
     }
     
     @Test func testErrorDescriptions() {
-        let errors: [PDFPiiScrubberError] = [
-            .unableToOpenPDF,
-            .unableToCreateOutputPDF,
+        let errors: [DocumentPIIScrubberError] = [
+            .unableToOpenDocument,
+            .unableToCreateOutputDocument,
             .invalidPageBounds,
             .renderingFailed
         ]

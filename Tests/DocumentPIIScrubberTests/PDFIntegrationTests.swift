@@ -6,7 +6,7 @@ import AppKit
 #elseif canImport(UIKit)
 import UIKit
 #endif
-@testable import PDFPiiScrubber
+@testable import DocumentPIIScrubber
 
 @Suite("PDF Integration Tests")
 struct PDFIntegrationTests {
@@ -42,12 +42,12 @@ struct PDFIntegrationTests {
         // Create PDF data in memory first
         let pdfData = NSMutableData()
         guard let consumer = CGDataConsumer(data: pdfData) else {
-            throw PDFPiiScrubberError.renderingFailed
+            throw DocumentPIIScrubberError.renderingFailed
         }
         
         var mediaBox = CGRect(origin: .zero, size: pageSize)
         guard let pdfContext = CGContext(consumer: consumer, mediaBox: &mediaBox, nil) else {
-            throw PDFPiiScrubberError.renderingFailed
+            throw DocumentPIIScrubberError.renderingFailed
         }
         
         pdfContext.beginPDFPage(nil)
@@ -95,7 +95,7 @@ struct PDFIntegrationTests {
         """
         
         let originalPDF = try createTestPDF(withText: testText, fileName: "test_original")
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // Configure scrubber with test data
         scrubber.userDictionary = ["John Smith", "Jane Doe", "Company"]
@@ -159,7 +159,7 @@ struct PDFIntegrationTests {
         """
         
         let originalPDF = try createTestPDF(withText: sensitiveText, fileName: "test_sensitive")
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["Sarah Johnson", "SecretCorp"]
         
         let outputURL = createOutputURL(fileName: "test_sensitive")
@@ -251,7 +251,7 @@ struct PDFIntegrationTests {
         """
         
         let originalPDF = try createTestPDF(withText: complexText, fileName: "test_complex")
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["Michael Chen"]
         
         let outputURL = createOutputURL(fileName: "test_complex")
@@ -287,7 +287,7 @@ struct PDFIntegrationTests {
         // Create multi-page PDF (simplified - would need proper implementation)
         let originalPDF = try createTestPDF(withText: "\(page1Text)\n\n\(page2Text)", fileName: "test_multipage")
         
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["John Doe", "Jane Smith"]
         
         let outputURL = createOutputURL(fileName: "test_multipage")
@@ -324,7 +324,7 @@ struct PDFIntegrationTests {
         let originalPDF = try createTestPDF(withText: testText, fileName: "test_custom_prefix")
         
         let config = ScrubberConfiguration(tokenPrefix: "SENSITIVE")
-        let scrubber = PDFPiiScrubber(configuration: config)
+        let scrubber = DocumentPIIScrubber(configuration: config)
         scrubber.userDictionary = ["Alice Smith"]
         
         let outputURL = createOutputURL(fileName: "test_custom_prefix")
@@ -351,7 +351,7 @@ struct PDFIntegrationTests {
         let originalPDF = try createTestPDF(withText: testText, fileName: "test_no_prefix")
         
         let config = ScrubberConfiguration(tokenPrefix: nil)
-        let scrubber = PDFPiiScrubber(configuration: config)
+        let scrubber = DocumentPIIScrubber(configuration: config)
         scrubber.userDictionary = ["Bob Wilson"]
         
         let outputURL = createOutputURL(fileName: "test_no_prefix")
@@ -376,7 +376,7 @@ struct PDFIntegrationTests {
     // MARK: - Error Handling Tests
     
     @Test func testInvalidPDFHandling() async throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         let nonExistentURL = URL(fileURLWithPath: "/tmp/nonexistent.pdf")
         
         do {
@@ -385,14 +385,14 @@ struct PDFIntegrationTests {
             #expect(Bool(false), "Should have thrown an error for non-existent PDF")
         } catch {
             // Expected behavior - should throw an error
-            #expect(error is PDFPiiScrubberError)
+            #expect(error is DocumentPIIScrubberError)
         }
     }
     
     @Test func testEmptyPDFHandling() async throws {
         // Create an empty PDF
         let emptyPDF = try createTestPDF(withText: "", fileName: "test_empty")
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         let outputURL = createOutputURL(fileName: "test_empty")
         let result = try scrubber.scrub(inputURL: emptyPDF, outputURL: outputURL)
@@ -418,7 +418,7 @@ struct PDFIntegrationTests {
         """, count: 100) // 100 repetitions
         
         let largePDF = try createTestPDF(withText: largeText, fileName: "test_large")
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["John Smith"]
         
         let startTime = Date()
@@ -446,7 +446,7 @@ struct PDFIntegrationTests {
     private func performOCR(on image: UIImage) async throws -> String {
         return try await withCheckedThrowingContinuation { continuation in
             guard let cgImage = image.cgImage else {
-                continuation.resume(throwing: PDFPiiScrubberError.renderingFailed)
+                continuation.resume(throwing: DocumentPIIScrubberError.renderingFailed)
                 return
             }
             
@@ -479,7 +479,7 @@ struct PDFIntegrationTests {
     private func performOCR(on image: NSImage) async throws -> String {
         return try await withCheckedThrowingContinuation { continuation in
             guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
-                continuation.resume(throwing: PDFPiiScrubberError.renderingFailed)
+                continuation.resume(throwing: DocumentPIIScrubberError.renderingFailed)
                 return
             }
             

@@ -5,7 +5,7 @@ import AppKit
 #elseif canImport(UIKit)
 import UIKit
 #endif
-@testable import PDFPiiScrubber
+@testable import DocumentPIIScrubber
 
 @Suite("PII Export Tests")
 struct PIIExportTests {
@@ -13,13 +13,13 @@ struct PIIExportTests {
     // MARK: - Basic Export Tests
     
     @Test func testBasicPIIExport() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Create some test mappings
-        _ = scrubber.makeToken(for: "NAME", original: "John Smith")
-        _ = scrubber.makeToken(for: "EMAIL", original: "john@example.com")
-        _ = scrubber.makeToken(for: "PHONE", original: "(555) 123-4567")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John Smith")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "john@example.com")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "PHONE", original: "(555) 123-4567")
         
         // Manually add detailed mappings for testing
         let location1 = PIILocation(pageNumber: 0, boundingBoxes: [CGRect(x: 10, y: 20, width: 100, height: 15)], range: NSRange(location: 0, length: 10))
@@ -56,7 +56,7 @@ struct PIIExportTests {
             detectionMethod: .dataDetector
         )
         
-        scrubber.detailedMappings = [mapping1, mapping2, mapping3]
+        scrubber.pdfScrubber.piiDetector.detailedMappings = [mapping1, mapping2, mapping3]
         
         // Set document metadata
         let metadata = DocumentMetadata(
@@ -65,7 +65,7 @@ struct PIIExportTests {
             processedDate: Date(),
             fileSize: 1024
         )
-        scrubber.setDocumentMetadata(metadata)
+        scrubber.pdfScrubber.piiDetector.setDocumentMetadata(metadata)
         
         // Test export
         guard let export = scrubber.exportPIIMappings() else {
@@ -85,7 +85,7 @@ struct PIIExportTests {
     }
     
     @Test func testCategoryFilteredExport() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Create test mappings
@@ -113,7 +113,7 @@ struct PIIExportTests {
             detectionMethod: .dataDetector
         )
         
-        scrubber.detailedMappings = [nameMapping, emailMapping, phoneMapping]
+        scrubber.pdfScrubber.piiDetector.detailedMappings = [nameMapping, emailMapping, phoneMapping]
         
         // Test filtered export - only NAME and EMAIL
         guard let filteredExport = scrubber.exportPIIMappings(categories: ["NAME", "EMAIL"]) else {
@@ -130,7 +130,7 @@ struct PIIExportTests {
     }
     
     @Test func testEmptyExport() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Test export with no data
@@ -145,7 +145,7 @@ struct PIIExportTests {
     // MARK: - JSON Export Tests
     
     @Test func testJSONExport() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Create test mapping
@@ -159,7 +159,7 @@ struct PIIExportTests {
             detectionMethod: .userDictionary
         )
         
-        scrubber.detailedMappings = [mapping]
+        scrubber.pdfScrubber.piiDetector.detailedMappings = [mapping]
         
         let metadata = DocumentMetadata(
             fileName: "test.pdf",
@@ -167,7 +167,7 @@ struct PIIExportTests {
             processedDate: Date(),
             fileSize: 512
         )
-        scrubber.setDocumentMetadata(metadata)
+        scrubber.pdfScrubber.piiDetector.setDocumentMetadata(metadata)
         
         // Test JSON export
         let jsonData = try scrubber.exportAsJSON()
@@ -185,7 +185,7 @@ struct PIIExportTests {
     }
     
     @Test func testJSONExportWithCategories() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Create multiple test mappings
@@ -193,7 +193,7 @@ struct PIIExportTests {
         let emailMapping = PIIMapping(original: "alice@test.com", token: "[[PII:EMAIL_1A]]", category: "EMAIL", detectionMethod: .dataDetector)
         let phoneMapping = PIIMapping(original: "123-456-7890", token: "[[PII:PHONE_1A]]", category: "PHONE", detectionMethod: .dataDetector)
         
-        scrubber.detailedMappings = [nameMapping, emailMapping, phoneMapping]
+        scrubber.pdfScrubber.piiDetector.detailedMappings = [nameMapping, emailMapping, phoneMapping]
         
         // Test filtered JSON export
         let jsonData = try scrubber.exportAsJSON(categories: ["NAME", "EMAIL"])
@@ -208,7 +208,7 @@ struct PIIExportTests {
     }
     
     @Test func testJSONExportError() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Test export with no data - should throw error
@@ -225,7 +225,7 @@ struct PIIExportTests {
     // MARK: - Property List Export Tests
     
     @Test func testPropertyListExport() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Create test mapping
@@ -236,7 +236,7 @@ struct PIIExportTests {
             detectionMethod: .naturalLanguage
         )
         
-        scrubber.detailedMappings = [mapping]
+        scrubber.pdfScrubber.piiDetector.detailedMappings = [mapping]
         
         // Test Property List export
         let plistData = try scrubber.exportAsPropertyList()
@@ -253,7 +253,7 @@ struct PIIExportTests {
     // MARK: - Secure Bundle Tests
     
     @Test func testSecureBundleExport() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Create test mapping
@@ -265,7 +265,7 @@ struct PIIExportTests {
             detectionMethod: .naturalLanguage
         )
         
-        scrubber.detailedMappings = [mapping]
+        scrubber.pdfScrubber.piiDetector.detailedMappings = [mapping]
         
         let metadata = DocumentMetadata(
             fileName: "secure_test.pdf",
@@ -273,7 +273,7 @@ struct PIIExportTests {
             processedDate: Date(),
             fileSize: 2048
         )
-        scrubber.setDocumentMetadata(metadata)
+        scrubber.pdfScrubber.piiDetector.setDocumentMetadata(metadata)
         
         // Test secure bundle export
         let password = "test_password_123"
@@ -281,7 +281,7 @@ struct PIIExportTests {
         #expect(bundleData.count > 0)
         
         // Test import and decryption
-        let importedExport = try PDFPiiScrubber.importSecureBundle(bundleData: bundleData, password: password)
+        let importedExport = try DocumentPIIScrubber.importSecureBundle(bundleData: bundleData, password: password)
         
         #expect(importedExport.mappings.count == 1)
         #expect(importedExport.mappings.first?.original == "Secure Test User")
@@ -290,11 +290,11 @@ struct PIIExportTests {
     }
     
     @Test func testSecureBundleWrongPassword() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         let mapping = PIIMapping(original: "Secret", token: "[[PII:NAME_1A]]", category: "NAME", detectionMethod: .naturalLanguage)
-        scrubber.detailedMappings = [mapping]
+        scrubber.pdfScrubber.piiDetector.detailedMappings = [mapping]
         
         let correctPassword = "correct_password"
         let wrongPassword = "wrong_password"
@@ -305,7 +305,7 @@ struct PIIExportTests {
         // Try to import with wrong password - should work for now since encryption is not implemented
         // TODO: Update this test when proper encryption is implemented
         do {
-            let importedExport = try PDFPiiScrubber.importSecureBundle(bundleData: bundleData, password: wrongPassword)
+            let importedExport = try DocumentPIIScrubber.importSecureBundle(bundleData: bundleData, password: wrongPassword)
             #expect(importedExport.mappings.count == 1)
         } catch {
             #expect(Bool(false), "Unexpected error: \(error)")
@@ -313,11 +313,11 @@ struct PIIExportTests {
     }
     
     @Test func testSecureBundleEmptyPassword() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         let mapping = PIIMapping(original: "Test", token: "[[PII:NAME_1A]]", category: "NAME", detectionMethod: .naturalLanguage)
-        scrubber.detailedMappings = [mapping]
+        scrubber.pdfScrubber.piiDetector.detailedMappings = [mapping]
         
         // Test with empty password - should fail
         do {
@@ -390,17 +390,17 @@ struct PIIExportTests {
     // MARK: - Integration Tests
     
     @Test func testFullExportWorkflow() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Simulate a full workflow
         scrubber.userDictionary = ["TestCompany", "SecretProject"]
         
         // Create tokens (simulating real usage)
-        _ = scrubber.makeToken(for: "NAME", original: "John Smith")
-        _ = scrubber.makeToken(for: "NAME", original: "john smith") // Different style
-        _ = scrubber.makeToken(for: "EMAIL", original: "john@testcompany.com")
-        _ = scrubber.makeToken(for: "USER", original: "TestCompany")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John Smith")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "john smith") // Different style
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "john@testcompany.com")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "USER", original: "TestCompany")
         
         // Add detailed mappings (normally done during scrubbing)
         let mappings = [
@@ -433,7 +433,7 @@ struct PIIExportTests {
             )
         ]
         
-        scrubber.detailedMappings = mappings
+        scrubber.pdfScrubber.piiDetector.detailedMappings = mappings
         
         // Set document metadata
         let metadata = DocumentMetadata(
@@ -443,7 +443,7 @@ struct PIIExportTests {
             fileSize: 4096,
             documentHash: "abc123def456"
         )
-        scrubber.setDocumentMetadata(metadata)
+        scrubber.pdfScrubber.piiDetector.setDocumentMetadata(metadata)
         
         // Test full export
         guard let export = scrubber.exportPIIMappings() else {

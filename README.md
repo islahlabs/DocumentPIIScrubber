@@ -1,13 +1,14 @@
-# PDFPiiScrubber
+# DocumentPIIScrubber
 
-A comprehensive Swift package for on-device PDF PII (Personally Identifiable Information) scrubbing. This library detects, redacts, and tokenizes PII in PDF documents, allowing you to safely send scrubbed PDFs to external APIs while maintaining the ability to rehydrate the original content on-device.
+A comprehensive Swift package for on-device document PII (Personally Identifiable Information) scrubbing. This library detects, redacts, and tokenizes PII in various document formats including PDF and DOCX, allowing you to safely send scrubbed documents to external APIs while maintaining the ability to rehydrate the original content on-device.
 
 ## Features
 
 - **On-Device Processing**: All PII detection and redaction happens locally
 - **Multiple Detection Methods**: Uses NSDataDetector, Natural Language framework, and custom dictionaries
 - **Token-Based Redaction**: Replaces PII with reversible tokens (e.g., `[[PII:NAME_1]]`)
-- **High-Quality Rendering**: Rasterizes PDFs to ensure irreversible redaction
+- **High-Quality Rendering**: Rasterizes documents to ensure irreversible redaction
+- **Multi-Format Support**: Currently supports PDF and DOCX (with more formats planned)
 - **Customizable Configuration**: Control DPI, colors, fonts, and more
 - **Rehydration Support**: Restore original PII from tokenized text
 - **PII Export & Analytics**: Export detected PII patterns for cross-app usage
@@ -22,7 +23,7 @@ Add the following to your `Package.swift` file:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/yourusername/PDFPiiScrubber.git", from: "1.0.0")
+    .package(url: "https://github.com/yourusername/DocumentPIIScrubber.git", from: "1.0.0")
 ]
 ```
 
@@ -34,15 +35,15 @@ Or add it through Xcode:
 ## Quick Start
 
 ```swift
-import PDFPiiScrubber
+import DocumentPIIScrubber
 
 // Create a scrubber
-let scrubber = PDFPiiScrubber()
+let scrubber = DocumentPIIScrubber()
 
 // Add custom terms to detect
 scrubber.userDictionary = ["John Smith", "Acme Corp", "Confidential"]
 
-// Scrub a PDF
+// Scrub a document (auto-detects format)
 let inputURL = URL(fileURLWithPath: "/path/to/input.pdf")
 let outputURL = URL(fileURLWithPath: "/path/to/output.pdf")
 
@@ -313,7 +314,7 @@ do {
 
 ## API Reference
 
-### PDFPiiScrubber
+### DocumentPIIScrubber
 
 #### Initialization
 ```swift
@@ -322,7 +323,14 @@ init(configuration: ScrubberConfiguration = ScrubberConfiguration())
 
 #### Main Methods
 ```swift
+// Auto-detect format and scrub
 func scrub(inputURL: URL, outputURL: URL) throws -> ScrubResult
+
+// Format-specific methods
+func scrubPDF(inputURL: URL, outputURL: URL) throws -> ScrubResult
+func scrubDOCX(inputURL: URL, outputURL: URL) throws -> ScrubResult
+
+// Common methods
 func rehydrate(text: String, tokenMap: [String: String]? = nil) -> String
 func reset()
 ```
@@ -426,11 +434,12 @@ struct ExportStatistics {
 The library defines specific error types:
 
 ```swift
-enum PDFPiiScrubberError: Error {
-    case unableToOpenPDF
-    case unableToCreateOutputPDF
+enum DocumentPIIScrubberError: Error {
+    case unableToOpenDocument
+    case unableToCreateOutputDocument
     case invalidPageBounds
     case renderingFailed
+    case unsupportedFormat
 }
 
 enum PIIExportError: Error {
@@ -447,8 +456,10 @@ Handle errors appropriately:
 do {
     let result = try scrubber.scrub(inputURL: inputURL, outputURL: outputURL)
     // Process result
-} catch PDFPiiScrubberError.unableToOpenPDF {
-    print("Could not open the PDF file")
+} catch DocumentPIIScrubberError.unableToOpenDocument {
+    print("Could not open the document file")
+} catch DocumentPIIScrubberError.unsupportedFormat {
+    print("Unsupported document format")
 } catch {
     print("Unexpected error: \(error)")
 }
@@ -457,13 +468,13 @@ do {
 ## Security Considerations
 
 - **Token Storage**: Keep the `tokenMap` secure and never upload it to external services
-- **Irreversible Redaction**: The library rasterizes PDFs to ensure original text cannot be recovered
+- **Irreversible Redaction**: The library rasterizes documents to ensure original text cannot be recovered
 - **On-Device Only**: All PII detection and token generation happens locally
 - **Memory Management**: The library automatically manages memory during processing
 
 ## Performance
 
-- **Typical Performance**: 10-20 pages at 144-300 DPI processes quickly on modern devices
+- **Typical Performance**: 10-20 pages at 144-300 DPI processes quickly on modern devices (PDF), DOCX processing performance varies by document complexity
 - **Memory Usage**: Optimized for minimal memory footprint during processing
 - **Quality vs Speed**: Higher DPI settings provide better quality but slower processing
 
@@ -478,7 +489,8 @@ do {
 - PDFKit (for PDF processing)
 - NaturalLanguage (for NER)
 - Vision (for scanned PDF support - planned)
-- UIKit (for rendering)
+- UIKit/AppKit (for rendering)
+- Foundation (for DOCX processing - planned)
 
 ## Testing
 
@@ -506,13 +518,16 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - [x] **Multiple Export Formats** - JSON, PropertyList, and secure bundle support
 - [x] **Style-Aware Tokenization** - Dynamic mapping for different text capitalizations
 - [x] **Cross-Platform Support** - iOS and macOS compatibility
+- [x] **Multi-Format Architecture** - Modular design supporting PDF and DOCX
+- [ ] **Full DOCX Support** - Complete DOCX parsing and processing implementation
 - [ ] Vision framework support for scanned PDFs
 - [ ] Enhanced encryption for secure bundles
 - [ ] Batch processing optimizations
 - [ ] Custom PII detection patterns
-- [ ] PDF annotation preservation
+- [ ] Document annotation preservation
 - [ ] Performance monitoring tools
+- [ ] Additional document formats (RTF, TXT, etc.)
 
 ## Support
 
-For questions, issues, or contributions, please visit the [GitHub repository](https://github.com/yourusername/PDFPiiScrubber).
+For questions, issues, or contributions, please visit the [GitHub repository](https://github.com/yourusername/DocumentPIIScrubber).

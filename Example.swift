@@ -1,14 +1,14 @@
 import Foundation
-import PDFPiiScrubber
+import DocumentPIIScrubber
 
 // MARK: - Example Usage
 
-/// Example demonstrating how to use PDFPiiScrubber
-class PDFPiiScrubberExample {
+/// Example demonstrating how to use DocumentPIIScrubber
+class DocumentPIIScrubberExample {
     
     func basicUsage() throws {
         // Create a scrubber with default configuration
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // Add custom terms to detect
         scrubber.userDictionary = [
@@ -55,7 +55,7 @@ class PDFPiiScrubberExample {
     }
     
     func rehydrationExample() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // First, scrub a PDF
         let inputURL = URL(fileURLWithPath: "/path/to/input.pdf")
@@ -82,7 +82,7 @@ class PDFPiiScrubberExample {
     }
     
     func batchProcessing() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["Confidential", "Internal Use Only"]
         
         let inputDirectory = URL(fileURLWithPath: "/path/to/input/directory")
@@ -116,7 +116,7 @@ class PDFPiiScrubberExample {
     }
     
     func styleAwareExample() throws {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.reset()
         
         // Demonstrate dynamic style mapping
@@ -139,7 +139,7 @@ class PDFPiiScrubberExample {
     }
     
     func errorHandling() {
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         do {
             let inputURL = URL(fileURLWithPath: "/nonexistent/file.pdf")
@@ -167,7 +167,7 @@ class WorkflowExample {
     
     func completeWorkflow() throws {
         // Step 1: Scrub PDF on device
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["John Doe", "Acme Corp", "Confidential"]
         
         let inputURL = URL(fileURLWithPath: "/path/to/sensitive-document.pdf")
@@ -210,7 +210,7 @@ class WorkflowExample {
         print("\n🔄 PII Export and Reuse Example")
         print("=" * 50)
         
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["ACME Corp", "Project Phoenix"]
         
         // Simulate processing multiple documents

@@ -1,5 +1,5 @@
 import Foundation
-import PDFPiiScrubber
+import DocumentPIIScrubber
 
 /// Example demonstrating the PII export functionality
 /// This shows how to export, save, and reimport PII mappings for use across your app
@@ -11,14 +11,14 @@ class PIIExportExample {
         print("=" * 50)
         
         // Create and configure scrubber
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         scrubber.userDictionary = ["ACME Corp", "Project Alpha", "Jane Smith"]
         
         // Simulate processing a document (normally you'd call scrub(inputURL:outputURL:))
         // For demo, we'll create tokens manually
-        let johnToken = scrubber.makeToken(for: "NAME", original: "John Smith")
-        let emailToken = scrubber.makeToken(for: "EMAIL", original: "john@acmecorp.com")
-        let companyToken = scrubber.makeToken(for: "USER", original: "ACME Corp")
+        let johnToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "John Smith")
+        let emailToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "john@acmecorp.com")
+        let companyToken = scrubber.pdfScrubber.piiDetector.makeToken(for: "USER", original: "ACME Corp")
         
         print("Generated tokens:")
         print("• \(johnToken) -> John Smith")
@@ -44,12 +44,12 @@ class PIIExportExample {
         print("\n📄 JSON Export Example")
         print("=" * 50)
         
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // Create sample data
-        _ = scrubber.makeToken(for: "NAME", original: "Alice Johnson")
-        _ = scrubber.makeToken(for: "EMAIL", original: "alice@company.com")
-        _ = scrubber.makeToken(for: "PHONE", original: "(555) 123-4567")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Alice Johnson")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "alice@company.com")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "PHONE", original: "(555) 123-4567")
         
         do {
             // Export as JSON
@@ -82,14 +82,14 @@ class PIIExportExample {
         print("\n🏷️  Category Filtering Example")
         print("=" * 50)
         
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // Create diverse PII data
-        _ = scrubber.makeToken(for: "NAME", original: "Bob Wilson")
-        _ = scrubber.makeToken(for: "EMAIL", original: "bob@test.com")
-        _ = scrubber.makeToken(for: "PHONE", original: "555-0123")
-        _ = scrubber.makeToken(for: "ADDRESS", original: "123 Main St")
-        _ = scrubber.makeToken(for: "ORG", original: "TechCorp Inc")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Bob Wilson")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "bob@test.com")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "PHONE", original: "555-0123")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "ADDRESS", original: "123 Main St")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "ORG", original: "TechCorp Inc")
         
         // Export all categories
         let allExport = scrubber.exportPIIMappings()
@@ -117,11 +117,11 @@ class PIIExportExample {
         print("\n📋 Property List Export Example")
         print("=" * 50)
         
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // Create sample data
-        _ = scrubber.makeToken(for: "NAME", original: "Charlie Brown")
-        _ = scrubber.makeToken(for: "EMAIL", original: "charlie@peanuts.com")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Charlie Brown")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "charlie@peanuts.com")
         
         do {
             // Export as Property List
@@ -149,12 +149,12 @@ class PIIExportExample {
         print("\n🔒 Secure Bundle Export Example")
         print("=" * 50)
         
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // Create sensitive data
-        _ = scrubber.makeToken(for: "NAME", original: "Diana Prince")
-        _ = scrubber.makeToken(for: "EMAIL", original: "diana@themyscira.gov")
-        _ = scrubber.makeToken(for: "USER", original: "Wonder Woman")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Diana Prince")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "diana@themyscira.gov")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "USER", original: "Wonder Woman")
         
         let password = "super_secret_password_123"
         
@@ -190,16 +190,16 @@ class PIIExportExample {
         // Scenario: Export PII mappings from one part of your app
         // and use them in another part (e.g., form auto-fill, analytics, etc.)
         
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // Simulate processing multiple documents
         print("Processing Document 1...")
-        _ = scrubber.makeToken(for: "NAME", original: "Emma Watson")
-        _ = scrubber.makeToken(for: "EMAIL", original: "emma@hogwarts.edu")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Emma Watson")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "EMAIL", original: "emma@hogwarts.edu")
         
         print("Processing Document 2...")
-        _ = scrubber.makeToken(for: "NAME", original: "emma watson") // Different style
-        _ = scrubber.makeToken(for: "PHONE", original: "+44 20 1234 5678")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "emma watson") // Different style
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "PHONE", original: "+44 20 1234 5678")
         
         // Export all discovered PII
         guard let piiExport = scrubber.exportPIIMappings() else {
@@ -238,7 +238,7 @@ class PIIExportExample {
         print("\n⚡ Performance & Best Practices")
         print("=" * 50)
         
-        let scrubber = PDFPiiScrubber()
+        let scrubber = DocumentPIIScrubber()
         
         // Best Practice 1: Reset between documents
         print("1. Always reset scrubber between documents:")
@@ -247,7 +247,7 @@ class PIIExportExample {
         
         // Best Practice 2: Export after processing
         print("\n2. Export PII mappings after processing:")
-        _ = scrubber.makeToken(for: "NAME", original: "Test User")
+        _ = scrubber.pdfScrubber.piiDetector.makeToken(for: "NAME", original: "Test User")
         
         let startTime = Date()
         let export = scrubber.exportPIIMappings()

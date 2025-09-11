@@ -4,7 +4,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "PDFPiiScrubber",
+    name: "DocumentPIIScrubber",
     platforms: [
         .iOS(.v13),
         .macOS(.v10_15),
@@ -14,20 +14,20 @@ let package = Package(
     products: [
         // Products define the executables and libraries a package produces, making them visible to other packages.
         .library(
-            name: "PDFPiiScrubber",
-            targets: ["PDFPiiScrubber"]
+            name: "DocumentPIIScrubber",
+            targets: ["DocumentPIIScrubber"]
         ),
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
-            name: "PDFPiiScrubber",
+            name: "DocumentPIIScrubber",
             dependencies: []
         ),
         .testTarget(
-            name: "PDFPiiScrubberTests",
-            dependencies: ["PDFPiiScrubber"]
+            name: "DocumentPIIScrubberTests",
+            dependencies: ["DocumentPIIScrubber"]
         ),
     ]
 )
