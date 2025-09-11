@@ -8,7 +8,7 @@ A comprehensive Swift package for on-device document PII (Personally Identifiabl
 - **Multiple Detection Methods**: Uses NSDataDetector, Natural Language framework, and custom dictionaries
 - **Token-Based Redaction**: Replaces PII with reversible tokens (e.g., `[[PII:NAME_1]]`)
 - **High-Quality Rendering**: Rasterizes documents to ensure irreversible redaction
-- **Multi-Format Support**: Currently supports PDF and DOCX (with more formats planned)
+- **Multi-Format Support**: Currently supports PDF, DOCX, and plain text (with more formats planned)
 - **Customizable Configuration**: Control DPI, colors, fonts, and more
 - **Rehydration Support**: Restore original PII from tokenized text
 - **PII Export & Analytics**: Export detected PII patterns for cross-app usage
@@ -23,7 +23,7 @@ Add the following to your `Package.swift` file:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/yourusername/DocumentPIIScrubber.git", from: "1.0.0")
+    .package(url: "https://github.com/islahlabs/DocumentPIIScrubber.git", from: "0.0.0")
 ]
 ```
 
@@ -54,6 +54,11 @@ do {
     print("Error: \(error)")
 }
 
+// Scrub plain text
+let text = "Hello John Smith, your email is john@example.com"
+let textResult = try scrubber.scrubText(text)
+print("Scrubbed text: \(textResult.scrubbedText)")
+
 // Export PII mappings for use elsewhere in your app
 if let piiExport = scrubber.exportPIIMappings() {
     print("Found \(piiExport.statistics.totalPIICount) PII items")
@@ -70,6 +75,36 @@ let apiResponse = "Contact [[PII:NAME_1A]] at [[PII:EMAIL_1A]]"
 let rehydrated = scrubber.rehydrate(text: apiResponse)
 print(rehydrated) // "Contact John Smith at john@example.com"
 ```
+
+## Text Scrubbing
+
+For plain text strings, you can use the dedicated text scrubbing functionality:
+
+```swift
+import DocumentPIIScrubber
+
+let scrubber = DocumentPIIScrubber()
+
+// Scrub a plain text string
+let text = "Hello John Smith, your email is john@example.com and phone is 555-123-4567"
+let result = try scrubber.scrubText(text)
+
+print("Original: \(result.originalText)")
+print("Scrubbed: \(result.scrubbedText)")
+print("Found \(result.piiCount) PII items")
+
+// Rehydrate the text
+let rehydrated = scrubber.rehydrate(text: result.scrubbedText)
+print("Rehydrated: \(rehydrated)")
+```
+
+### Text Scrub Result
+
+The `TextScrubResult` provides:
+- `scrubbedText`: The text with PII replaced by tokens
+- `tokenMap`: Dictionary mapping tokens to original text
+- `piiCount`: Number of PII items found
+- `originalText`: The original input text
 
 ## Detailed Usage
 
@@ -329,6 +364,7 @@ func scrub(inputURL: URL, outputURL: URL) throws -> ScrubResult
 // Format-specific methods
 func scrubPDF(inputURL: URL, outputURL: URL) throws -> ScrubResult
 func scrubDOCX(inputURL: URL, outputURL: URL) throws -> ScrubResult
+func scrubText(_ text: String) throws -> TextScrubResult
 
 // Common methods
 func rehydrate(text: String, tokenMap: [String: String]? = nil) -> String
@@ -384,10 +420,20 @@ init(
 
 ```swift
 let result: ScrubResult
-result.outputURL    // URL of the scrubbed PDF
+result.outputURL    // URL of the scrubbed document
 result.tokenMap     // Dictionary of tokens to original text
 result.pageCount    // Number of pages processed
 result.piiCount     // Number of PII items found
+```
+
+### TextScrubResult
+
+```swift
+let result: TextScrubResult
+result.scrubbedText // The text with PII replaced by tokens
+result.tokenMap     // Dictionary of tokens to original text
+result.piiCount     // Number of PII items found
+result.originalText // The original input text
 ```
 
 ### PII Export Data Structures

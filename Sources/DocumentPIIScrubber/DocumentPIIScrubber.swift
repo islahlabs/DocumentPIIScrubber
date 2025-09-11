@@ -25,12 +25,16 @@ public final class DocumentPIIScrubber {
     /// DOCX-specific scrubber instance
     internal let docxScrubber: DOCXScrubber
     
+    /// Text-specific scrubber instance
+    internal let textScrubber: TextScrubber
+    
     // MARK: - Initialization
     
     public init(configuration: ScrubberConfiguration = ScrubberConfiguration()) {
         self.configuration = configuration
         self.pdfScrubber = PDFScrubber(configuration: configuration)
         self.docxScrubber = DOCXScrubber(configuration: configuration)
+        self.textScrubber = TextScrubber(configuration: configuration)
     }
     
     // MARK: - Public API
@@ -86,6 +90,20 @@ public final class DocumentPIIScrubber {
         return result
     }
     
+    /// Scrub a plain text string
+    /// - Parameter text: The input text string to scrub
+    /// - Returns: TextScrubResult containing scrubbed text, token map, and statistics
+    /// - Throws: Error if scrubbing fails
+    public func scrubText(_ text: String) throws -> TextScrubResult {
+        // Sync configuration and user dictionary
+        textScrubber.configuration = configuration
+        textScrubber.userDictionary = userDictionary
+        
+        let result = try textScrubber.scrub(text: text)
+        
+        return result
+    }
+    
     /// Rehydrate text by replacing tokens with original PII
     /// - Parameters:
     ///   - text: Text containing tokens to be replaced
@@ -107,6 +125,7 @@ public final class DocumentPIIScrubber {
         var combinedMap: [String: String] = [:]
         combinedMap.merge(pdfScrubber.tokenMap) { _, new in new }
         combinedMap.merge(docxScrubber.tokenMap) { _, new in new }
+        combinedMap.merge(textScrubber.tokenMap) { _, new in new }
         return combinedMap
     }
     
@@ -114,6 +133,7 @@ public final class DocumentPIIScrubber {
     public func reset() {
         pdfScrubber.reset()
         docxScrubber.reset()
+        textScrubber.reset()
     }
     
     // MARK: - PII Export Support
@@ -131,6 +151,11 @@ public final class DocumentPIIScrubber {
             return docxExport
         }
         
+        // Try text scrubber
+        if let textExport = textScrubber.exportPIIMappings() {
+            return textExport
+        }
+        
         return nil
     }
     
@@ -146,6 +171,11 @@ public final class DocumentPIIScrubber {
         // Try DOCX scrubber
         if let docxExport = docxScrubber.exportPIIMappings(categories: categories) {
             return docxExport
+        }
+        
+        // Try text scrubber
+        if let textExport = textScrubber.exportPIIMappings(categories: categories) {
+            return textExport
         }
         
         return nil
